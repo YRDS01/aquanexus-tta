@@ -1,0 +1,3 @@
+﻿source_id;source_name;theme;variable;spatial_resolution;temporal_resolution;period;format;crs;license;status;limitations
+ERA5L_HOURLY;ERA5-Land hourly;Climate;Temperature precipitation soil moisture evaporation runoff wind radiation;0.1 degree approximately 9 km;Hourly;1950-present;GRIB NetCDF;EPSG:4326;CC-BY;Identified not downloaded;Reanalysis model estimates with uncertainty
+CHIRPS_V3;CHIRPS v3 Final;Climate;Precipitation;0.05 degree approximately 5 km;Pentadal monthly and daily variants;1981-present depending on product;GeoTIFF;EPSG:4326;To verify;Identified not downloaded;Daily products may be derived from pentadal estimates

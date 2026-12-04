@@ -1,0 +1,16 @@
+﻿streamlit
+streamlit-folium
+folium
+geopandas
+shapely
+pandas
+numpy
+scipy
+scikit-learn
+lightgbm
+plotly
+pyarrow
+osmnx
+sqlalchemy
+earthengine-api
+pytest

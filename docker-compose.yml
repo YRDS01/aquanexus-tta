@@ -1,0 +1,42 @@
+# Plateforme complète : base PostgreSQL/PostGIS + application + mise à jour mensuelle automatique.
+# Lancer :  docker compose up -d --build        Application : http://localhost:8501
+# Les données (data/) et la clé Earth Engine (secrets/) restent sur le serveur, hors de l'image.
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: clarity
+      POSTGRES_USER: clarity
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?définir DB_PASSWORD dans le fichier .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  app:
+    build: .
+    depends_on: [db]
+    environment:
+      CLARITY_DB_URL: postgresql+psycopg2://clarity:${DB_PASSWORD}@db:5432/clarity
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "8501:8501"
+    restart: unless-stopped
+
+  updater:
+    build: .
+    depends_on: [db]
+    command: ["python", "scripts/scheduler.py"]
+    environment:
+      CLARITY_DB_URL: postgresql+psycopg2://clarity:${DB_PASSWORD}@db:5432/clarity
+      GEE_PROJECT: ${GEE_PROJECT:-clarity-tta}
+      GEE_SERVICE_ACCOUNT: ${GEE_SERVICE_ACCOUNT}
+      GEE_KEY_FILE: /run/secrets/ee-key.json
+      UPDATE_DAY: "5"
+    volumes:
+      - ./data:/app/data
+      - ./secrets/ee-key.json:/run/secrets/ee-key.json:ro
+    restart: unless-stopped
+
+volumes:
+  pgdata:

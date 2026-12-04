@@ -1,0 +1,24 @@
+﻿# environnement et caches
+.venv/
+__pycache__/
+*.pyc
+cache/
+logs/
+.pytest_cache/
+
+# données lourdes (livrées à part dans le jeu de données)
+data/
+livrable/
+*.db
+*.zip
+
+# secrets
+.env
+*.pem
+*.key
+*service-account*.json
+
+# divers
+_hors_projet/
+.vscode/
+.DS_Store
