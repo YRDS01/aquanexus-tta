@@ -38,7 +38,8 @@ st.markdown("""
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 html, body, [class*="css"] { font-family: Inter, sans-serif; }
 .stApp { background:#07182B; }
-[data-testid="stHeader"] { background:transparent; height:0; }
+[data-testid="stHeader"] { background:transparent; height:0; pointer-events:none; }
+[data-testid="stHeader"] * { pointer-events:none; }
 [data-testid="stToolbar"], #MainMenu, footer { display:none; }
 .block-container { padding:0.5rem 1.2rem 1rem 1.2rem; max-width:100%; }
 [data-testid="stSidebar"] { background:#091D33; border-right:1px solid #1B3A5C; }
@@ -64,6 +65,7 @@ button[data-baseweb="tab"] { padding:4px 14px; }
 
 /* ---------- adaptatif : tablette (<=1024px) et téléphone (<=640px) ---------- */
 .topbar { flex-wrap:wrap; }
+.st-key-mobile_menu { display:none; }
 .tag { min-width:200px; }
 .card .v { overflow-wrap:anywhere; }
 [data-testid="stDataFrame"], [data-testid="stTable"] { max-width:100%; overflow-x:auto; }
@@ -75,6 +77,14 @@ iframe { max-width:100%; }
   [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
   [data-testid="stHorizontalBlock"] > div[class*="column"] { flex:1 1 calc(50% - 0.6rem) !important; min-width:calc(50% - 0.6rem) !important; }
   .brand { font-size:22px; }
+}
+@media (max-width:1024px) {
+  [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"],
+  [data-testid="stExpandSidebarButton"] { pointer-events:auto !important; display:flex !important; visibility:visible !important; opacity:1 !important; z-index:999990; }
+  [data-testid="stSidebarCollapsedControl"] button, [data-testid="collapsedControl"] button,
+  [data-testid="stExpandSidebarButton"] { background:#17407A !important; color:#fff !important; border-radius:8px; }
+  [data-testid="stSidebarCollapseButton"] button { color:#fff !important; }
+  .st-key-mobile_menu { display:block !important; }
 }
 @media (max-width:640px) {
   .block-container { padding:0.4rem 0.5rem 1rem 0.5rem; }
@@ -174,6 +184,20 @@ with st.sidebar:
         st.rerun()
     last = pd.Timestamp(OUT["meta"]["last_date"])
     st.caption(f"Dernière observation : {last:%m/%Y}")
+
+# menu intégré à la page (téléphone / tablette) : le panneau latéral est replié sur petit écran
+def _sync_menu():
+    st.session_state["page"] = st.session_state["page_m"]
+    st.session_state["code"] = st.session_state["code_m"]
+
+
+st.session_state["page_m"] = st.session_state["page"]
+st.session_state["code_m"] = st.session_state["code"]
+with st.container(key="mobile_menu"):
+    with st.expander("☰ Menu : page et commune"):
+        st.selectbox("Page", PAGES, key="page_m", on_change=_sync_menu, format_func=lambda p: f"{ICONS[p]}  {p}")
+        st.selectbox("Commune", sorted(NAME, key=lambda c: NAME[c]), key="code_m", on_change=_sync_menu,
+                     format_func=lambda c: NAME[c])
 
 PAGE = st.session_state["page"]
 CODE = st.session_state["code"]
